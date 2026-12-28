@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  /* Only these colors exist; Tailwind's default palette is removed. */
+  --color-*: initial;
+
+  /* Surfaces, darkest to lightest */
+  --color-canvas: #0c090e;
+  --color-surface: #161219;
+  --color-raised: #211b25;
+  --color-line: #342b3a;
+
+  /* Text */
+  --color-ink: #f3eff5;
+  --color-muted: #a99fb0;
+
+  /* The single accent: members-only, primary action, focus */
+  --color-accent: #e5b655;
+  --color-accent-strong: #f2c96f;
+  --color-on-accent: #1d1503;
+}
+
+@theme inline {
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-canvas);
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
