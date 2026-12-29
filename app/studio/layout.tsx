@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/site-header";
+import { SiteShell } from "@/components/site-shell";
 import { requireUserId } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Studio | Private Youtube" };
+export const metadata: Metadata = { title: "Studio | CloneTube" };
 
 export default async function StudioLayout({
   children,
@@ -11,10 +11,5 @@ export default async function StudioLayout({
 }) {
   await requireUserId();
 
-  return (
-    <>
-      <SiteHeader />
-      <main className="px-4 pb-16 pt-8 sm:px-6">{children}</main>
-    </>
-  );
+  return <SiteShell>{children}</SiteShell>;
 }

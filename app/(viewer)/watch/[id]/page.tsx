@@ -28,7 +28,7 @@ export default async function WatchPage({
   const channelName = video.channel.channel_name;
 
   return (
-    <div className="mx-auto grid max-w-[110rem] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="mx-auto grid max-w-[110rem] gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <RefreshLinks
         {...firstExpiry([thumbnailUrl, ...upNext.map((next) => next.thumbnailUrl)])}
       />

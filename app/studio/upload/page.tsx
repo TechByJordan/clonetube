@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import { requireUserId } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Upload | Private Youtube" };
+export const metadata: Metadata = { title: "Upload | CloneTube" };
 
 export default async function UploadPage() {
   await requireUserId();

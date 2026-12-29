@@ -6,7 +6,7 @@ import { getUserId } from "@/lib/auth";
 import { safeNextPath } from "@/lib/safe-next-path";
 
 export const metadata: Metadata = {
-  title: "Create an account | Private Youtube",
+  title: "Create an account | CloneTube",
 };
 
 export default async function SignUpPage({

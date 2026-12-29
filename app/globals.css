@@ -5,19 +5,20 @@
   --color-*: initial;
 
   /* Surfaces, darkest to lightest */
-  --color-canvas: #0c090e;
-  --color-surface: #161219;
-  --color-raised: #211b25;
-  --color-line: #342b3a;
+  --color-black: #000000;
+  --color-canvas: #181818;
+  --color-surface: #222222;
+  --color-raised: #2e2e2e;
+  --color-line: #414141;
 
   /* Text */
-  --color-ink: #f3eff5;
-  --color-muted: #a99fb0;
+  --color-ink: #f1f1f1;
+  --color-muted: #acacac;
 
-  /* The single accent: members-only, primary action, focus */
-  --color-accent: #e5b655;
-  --color-accent-strong: #f2c96f;
-  --color-on-accent: #1d1503;
+  /* The single accent: logo, members-only, primary action, focus */
+  --color-accent: #4cc9d8;
+  --color-accent-strong: #74d9e5;
+  --color-on-accent: #06262b;
 
   /* Error text only */
   --color-danger: #ff9c8f;

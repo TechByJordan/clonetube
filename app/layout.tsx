@@ -9,13 +9,13 @@ const schibsted = Schibsted_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Private Youtube",
+  title: "CloneTube",
   description: "Watch videos from every channel, with some kept for members.",
 };
 
 export const viewport: Viewport = {
   colorScheme: "dark",
-  themeColor: "#0c090e",
+  themeColor: "#181818",
 };
 
 export default function RootLayout({

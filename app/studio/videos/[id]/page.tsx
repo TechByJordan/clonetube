@@ -9,7 +9,7 @@ import { thumbUrl } from "@/lib/imagekit";
 import { getOwnVideo } from "@/lib/studio-videos";
 import { thumbnailFrames } from "@/lib/video-rules";
 
-export const metadata: Metadata = { title: "Edit video | Private Youtube" };
+export const metadata: Metadata = { title: "Edit video | CloneTube" };
 
 export default async function EditVideoPage({
   params,

@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { TITLE_MAX } from "@/lib/video-rules";
 
 export type PublicVideo = {
   id: string;
@@ -33,6 +34,31 @@ export async function getPublishedVideos(): Promise<PublicVideo[]> {
     { merge: false }
   >();
   if (error) throw new Error("Couldn't load the videos.", { cause: error });
+  return data;
+}
+
+/** The words of a search, cleaned up. Empty when there is nothing to search for. */
+export function searchWords(query: unknown): string[] {
+  if (typeof query !== "string") return [];
+  return query
+    .slice(0, TITLE_MAX)
+    .replace(/\p{Cc}/gu, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/** Published videos with every one of these words in the title, newest first. */
+export async function searchPublishedVideos(words: string[]): Promise<PublicVideo[]> {
+  if (words.length === 0) return [];
+
+  let search = publishedVideos(await createClient());
+  for (const word of words) {
+    // Escaped, so symbols are matched as typed. ilike() can't do this: Supabase
+    // always reads * as a wildcard there.
+    search = search.regexIMatch("title", word.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&"));
+  }
+  const { data, error } = await search.overrideTypes<PublicVideo[], { merge: false }>();
+  if (error) throw new Error("Couldn't search the videos.", { cause: error });
   return data;
 }
 

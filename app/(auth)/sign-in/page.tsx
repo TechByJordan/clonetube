@@ -5,7 +5,7 @@ import { AuthForm } from "@/components/auth-form";
 import { getUserId } from "@/lib/auth";
 import { safeNextPath } from "@/lib/safe-next-path";
 
-export const metadata: Metadata = { title: "Sign in | Private Youtube" };
+export const metadata: Metadata = { title: "Sign in | CloneTube" };
 
 export default async function SignInPage({
   searchParams,
