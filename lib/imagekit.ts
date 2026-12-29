@@ -151,6 +151,14 @@ export function thumbUrl(
   return `https://ik.imagekit.io/${id}/${path}&ik-t=${expires}&ik-s=${signature}`;
 }
 
+/** When the first of these signed links expires, for <RefreshLinks>. */
+export function firstExpiry(urls: string[]) {
+  const expiresAt = Math.min(
+    ...urls.map((url) => Number(new URL(url).searchParams.get("ik-t"))),
+  );
+  return { expiresAt, secondsLeft: expiresAt - Math.floor(Date.now() / 1000) };
+}
+
 /**
  * Looks a file up in ImageKit and returns it only if it is a private video
  * directly inside this user's folder. Otherwise returns null, without saying

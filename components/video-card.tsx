@@ -1,3 +1,4 @@
+import { Thumbnail } from "@/components/thumbnail";
 import { formatDuration } from "@/lib/format";
 
 type VideoCardProps = {
@@ -6,7 +7,8 @@ type VideoCardProps = {
   published: string;
   durationSeconds: number | null;
   isMembersOnly: boolean;
-  thumbnail: React.ReactNode;
+  /** Signed on the server. */
+  thumbnailUrl: string;
 };
 
 export function VideoCard({
@@ -15,12 +17,12 @@ export function VideoCard({
   published,
   durationSeconds,
   isMembersOnly,
-  thumbnail,
+  thumbnailUrl,
 }: VideoCardProps) {
   return (
     <article>
-      <div className="relative aspect-video overflow-hidden rounded-lg bg-raised">
-        {thumbnail}
+      <div className="relative overflow-hidden rounded-lg">
+        <Thumbnail src={thumbnailUrl} />
         {isMembersOnly && (
           <span className="absolute left-2 top-2 flex items-center gap-1 rounded-sm bg-accent px-1.5 py-0.5 text-xs font-semibold text-on-accent">
             <LockIcon />
