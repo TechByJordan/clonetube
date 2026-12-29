@@ -28,7 +28,7 @@ export function LockedPlayer({
         <h2 className="mt-3 text-xl font-bold tracking-tight">
           This video is for members
         </h2>
-        <p className="mt-2">Sign in to watch it. Any account works.</p>
+        <p className="mt-2">Sign in to watch it.</p>
         <Link
           href={`/sign-in?next=${next}`}
           className="mt-5 inline-block rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent hover:bg-accent-strong"

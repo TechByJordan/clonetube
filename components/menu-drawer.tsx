@@ -8,7 +8,7 @@ const iconButton =
   "grid size-10 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-raised";
 
 /** The left menu on phones: a button that opens it over the page. */
-export function MenuDrawer({ isSignedIn }: { isSignedIn: boolean }) {
+export function MenuDrawer({ showStudio }: { showStudio: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
 
@@ -42,7 +42,7 @@ export function MenuDrawer({ isSignedIn }: { isSignedIn: boolean }) {
             <Logo onNavigate={close} />
           </div>
           <nav aria-label="Main" className="mt-2">
-            <MenuLinks inDrawer isSignedIn={isSignedIn} onNavigate={close} />
+            <MenuLinks inDrawer showStudio={showStudio} onNavigate={close} />
           </nav>
         </div>
       </dialog>

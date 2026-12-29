@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteShell } from "@/components/site-shell";
-import { requireUserId } from "@/lib/auth";
+import { requireCreatorId } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Studio | CloneTube" };
 
@@ -9,7 +9,7 @@ export default async function StudioLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireUserId();
+  await requireCreatorId();
 
   return <SiteShell>{children}</SiteShell>;
 }

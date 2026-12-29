@@ -1,5 +1,5 @@
 import "server-only";
-import { requireUserId } from "@/lib/auth";
+import { requireCreatorId } from "@/lib/auth";
 import { fetchDuration } from "@/lib/imagekit";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,7 +28,7 @@ export const isVideoId = (value: unknown): value is string =>
 
 /** The signed-in creator's videos, drafts included, newest first. */
 export async function getOwnVideos(): Promise<StudioVideo[]> {
-  const userId = await requireUserId();
+  const userId = await requireCreatorId();
   const supabase = await createClient();
   // The database also lets people read others' published videos, so the owner
   // filter is needed here.
@@ -44,7 +44,7 @@ export async function getOwnVideos(): Promise<StudioVideo[]> {
 
 /** One of the signed-in creator's videos, or null. */
 export async function getOwnVideo(id: string): Promise<StudioVideo | null> {
-  const userId = await requireUserId();
+  const userId = await requireCreatorId();
   if (!isVideoId(id)) return null;
 
   const supabase = await createClient();

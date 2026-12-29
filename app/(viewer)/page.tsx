@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { VideoGrid } from "@/components/video-grid";
+import { canCreate } from "@/lib/auth";
 import { getPublishedVideos } from "@/lib/public-videos";
 
 // Thumbnail links expire, so this page is made fresh for every request.
@@ -15,12 +16,14 @@ export default async function HomePage() {
         <p className="mt-2 text-muted">
           Videos appear here as soon as a channel publishes them.
         </p>
-        <Link
-          href="/studio/upload"
-          className="mt-6 inline-block rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent hover:bg-accent-strong"
-        >
-          Upload videos
-        </Link>
+        {(await canCreate()) && (
+          <Link
+            href="/studio/upload"
+            className="mt-6 inline-block rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent hover:bg-accent-strong"
+          >
+            Upload videos
+          </Link>
+        )}
       </div>
     );
   }

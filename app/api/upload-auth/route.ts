@@ -1,4 +1,4 @@
-import { getUserId } from "@/lib/auth";
+import { canCreate, getUserId, WATCH_ONLY } from "@/lib/auth";
 import { createUploadTicket } from "@/lib/imagekit";
 import { videoExtension } from "@/lib/upload-rules";
 
@@ -7,6 +7,9 @@ export async function POST(request: Request) {
   const userId = await getUserId();
   if (!userId) {
     return Response.json({ error: "Sign in to upload videos." }, { status: 401 });
+  }
+  if (!(await canCreate())) {
+    return Response.json({ error: WATCH_ONLY }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null);

@@ -21,7 +21,7 @@ export default async function SignUpPage({
     <>
       <h1 className="text-2xl font-bold tracking-tight">Create an account</h1>
       <p className="mt-2 text-muted">
-        Watch members-only videos and publish your own.
+        Watch members-only videos. The site&apos;s owner chooses who can publish.
       </p>
       <AuthForm mode="sign-up" next={next} />
       <p className="mt-6 text-sm text-muted">

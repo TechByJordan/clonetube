@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getUserId } from "@/lib/auth";
+import { canCreate, getUserId, WATCH_ONLY } from "@/lib/auth";
 import { deleteVideoFile } from "@/lib/imagekit";
 import { isVideoId } from "@/lib/studio-videos";
 import { createClient } from "@/lib/supabase/server";
@@ -14,13 +14,23 @@ const SIGNED_OUT = "You're signed out. Sign in and try again.";
 const NOT_YOURS = "This video doesn't exist, or it isn't yours.";
 const INVALID = "That change isn't valid.";
 
-/** Changes one of the signed-in user's own videos. */
+/** The signed-in creator, or why this person can't change videos. */
+async function getCreator(): Promise<
+  { userId: string; error?: never } | { userId?: never; error: string }
+> {
+  const userId = await getUserId();
+  if (!userId) return { error: SIGNED_OUT };
+  if (!(await canCreate())) return { error: WATCH_ONLY };
+  return { userId };
+}
+
+/** Changes one of the signed-in creator's own videos. */
 async function updateOwnVideo(
   videoId: unknown,
   changes: Record<string, string | number | boolean>,
 ): Promise<ActionResult> {
-  const userId = await getUserId();
-  if (!userId) return { error: SIGNED_OUT };
+  const { userId, error: refusal } = await getCreator();
+  if (refusal !== undefined) return { error: refusal };
   if (!isVideoId(videoId)) return { error: NOT_YOURS };
 
   const supabase = await createClient();
@@ -82,8 +92,8 @@ export async function setMembersOnly(videoId: string, value: boolean): Promise<A
 }
 
 export async function saveThumbnail(videoId: string, offset: number): Promise<ActionResult> {
-  const userId = await getUserId();
-  if (!userId) return { error: SIGNED_OUT };
+  const { userId, error: refusal } = await getCreator();
+  if (refusal !== undefined) return { error: refusal };
   if (!isVideoId(videoId)) return { error: NOT_YOURS };
 
   const supabase = await createClient();
@@ -107,8 +117,8 @@ export async function saveThumbnail(videoId: string, offset: number): Promise<Ac
  * as deleted.
  */
 export async function deleteVideo(videoId: string): Promise<ActionResult> {
-  const userId = await getUserId();
-  if (!userId) return { error: SIGNED_OUT };
+  const { userId, error: refusal } = await getCreator();
+  if (refusal !== undefined) return { error: refusal };
   if (!isVideoId(videoId)) return { error: NOT_YOURS };
 
   const supabase = await createClient();

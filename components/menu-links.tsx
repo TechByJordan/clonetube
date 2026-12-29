@@ -24,11 +24,11 @@ const STUDIO = {
  * wide column and the phone menu it sits beside it.
  */
 export function MenuLinks({
-  isSignedIn,
+  showStudio,
   inDrawer = false,
   onNavigate,
 }: {
-  isSignedIn: boolean;
+  showStudio: boolean;
   inDrawer?: boolean;
   onNavigate?: () => void;
 }) {
@@ -39,7 +39,7 @@ export function MenuLinks({
 
   return (
     <ul className="space-y-1">
-      {(isSignedIn ? [HOME, STUDIO] : [HOME]).map(({ href, label, icon }) => {
+      {(showStudio ? [HOME, STUDIO] : [HOME]).map(({ href, label, icon }) => {
         const isCurrent =
           pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
         return (

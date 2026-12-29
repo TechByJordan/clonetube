@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Thumbnail } from "@/components/thumbnail";
-import { getCurrentChannel, requireUserId } from "@/lib/auth";
+import { getCurrentChannel, requireCreatorId } from "@/lib/auth";
 import { formatDuration } from "@/lib/format";
 import { thumbUrl } from "@/lib/imagekit";
 import { getOwnVideos } from "@/lib/studio-videos";
@@ -8,7 +8,7 @@ import { getOwnVideos } from "@/lib/studio-videos";
 const formatDate = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
 export default async function StudioPage() {
-  await requireUserId();
+  await requireCreatorId();
   const [channel, videos] = await Promise.all([getCurrentChannel(), getOwnVideos()]);
 
   return (

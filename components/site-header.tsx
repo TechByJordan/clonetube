@@ -4,7 +4,7 @@ import { Logo } from "@/components/logo";
 import { MenuDrawer } from "@/components/menu-drawer";
 import { SearchBar } from "@/components/search-bar";
 import { signOut } from "@/lib/actions/auth";
-import { getCurrentChannel, getUserId } from "@/lib/auth";
+import { canCreate, getCurrentChannel, getUserId } from "@/lib/auth";
 
 export async function SiteHeader() {
   const userId = await getUserId();
@@ -13,7 +13,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 bg-canvas px-3 sm:gap-4 sm:px-6">
       <div className="flex shrink-0 items-center gap-1 lg:w-52">
-        <MenuDrawer isSignedIn={userId !== null} />
+        <MenuDrawer showStudio={await canCreate()} />
         <Logo />
       </div>
       <Suspense fallback={<div className="flex-1" />}>

@@ -1,4 +1,4 @@
-import { getUserId } from "@/lib/auth";
+import { canCreate, getUserId, WATCH_ONLY } from "@/lib/auth";
 import { findOwnPrivateVideo } from "@/lib/imagekit";
 import { createClient } from "@/lib/supabase/server";
 import { TITLE_MAX } from "@/lib/video-rules";
@@ -13,6 +13,9 @@ export async function POST(request: Request) {
   const userId = await getUserId();
   if (!userId) {
     return Response.json({ error: "Sign in to save this video." }, { status: 401 });
+  }
+  if (!(await canCreate())) {
+    return Response.json({ error: WATCH_ONLY }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null);

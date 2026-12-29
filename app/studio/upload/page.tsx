@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { UploadDropzone } from "@/components/upload-dropzone";
-import { requireUserId } from "@/lib/auth";
+import { requireCreatorId } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Upload | CloneTube" };
 
 export default async function UploadPage() {
-  await requireUserId();
+  await requireCreatorId();
 
   return (
     <div className="mx-auto max-w-3xl">
