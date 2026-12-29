@@ -12,19 +12,51 @@ export type PublicVideo = {
   channel: { channel_name: string };
 };
 
-/** Every channel's published videos, newest first. */
-export async function getPublishedVideos(): Promise<PublicVideo[]> {
-  const supabase = await createClient();
-  // The database also lets creators read their own drafts, so the published
-  // filter is needed here.
-  const { data, error } = await supabase
+const UP_NEXT_COUNT = 12;
+
+/** Starts a query for published videos, newest first. */
+const publishedVideos = (supabase: Awaited<ReturnType<typeof createClient>>) =>
+  supabase
     .from("videos")
     .select(
       "id, title, ik_path, duration_seconds, thumb_offset_seconds, is_members_only, created_at, channel:profiles!inner(channel_name)",
     )
+    // The database also lets creators read their own drafts, so this filter is
+    // needed here.
     .eq("is_published", true)
-    .order("created_at", { ascending: false })
-    .overrideTypes<PublicVideo[], { merge: false }>();
+    .order("created_at", { ascending: false });
+
+/** Every channel's published videos, newest first. */
+export async function getPublishedVideos(): Promise<PublicVideo[]> {
+  const { data, error } = await publishedVideos(await createClient()).overrideTypes<
+    PublicVideo[],
+    { merge: false }
+  >();
   if (error) throw new Error("Couldn't load the videos.", { cause: error });
   return data;
+}
+
+/** What to watch after this video: the same channel first, then the newest. */
+export async function getUpNext(current: {
+  id: string;
+  creator_id: string;
+}): Promise<PublicVideo[]> {
+  const supabase = await createClient();
+  const results = await Promise.all([
+    publishedVideos(supabase)
+      .eq("creator_id", current.creator_id)
+      .neq("id", current.id)
+      .limit(UP_NEXT_COUNT)
+      .overrideTypes<PublicVideo[], { merge: false }>(),
+    publishedVideos(supabase)
+      .neq("creator_id", current.creator_id)
+      .limit(UP_NEXT_COUNT)
+      .overrideTypes<PublicVideo[], { merge: false }>(),
+  ]);
+
+  const videos = results.flatMap(({ data, error }) => {
+    if (error) throw new Error("Couldn't load the next videos.", { cause: error });
+    return data;
+  });
+  return videos.slice(0, UP_NEXT_COUNT);
 }

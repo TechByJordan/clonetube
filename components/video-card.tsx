@@ -1,7 +1,10 @@
+import Link from "next/link";
+import { LockIcon } from "@/components/lock-icon";
 import { Thumbnail } from "@/components/thumbnail";
 import { formatDuration } from "@/lib/format";
 
 type VideoCardProps = {
+  id: string;
   title: string;
   channelName: string;
   published: string;
@@ -9,19 +12,23 @@ type VideoCardProps = {
   isMembersOnly: boolean;
   /** Signed on the server. */
   thumbnailUrl: string;
+  /** Small, with the picture beside the text. */
+  compact?: boolean;
 };
 
 export function VideoCard({
+  id,
   title,
   channelName,
   published,
   durationSeconds,
   isMembersOnly,
   thumbnailUrl,
+  compact = false,
 }: VideoCardProps) {
   return (
-    <article>
-      <div className="relative overflow-hidden rounded-lg">
+    <article className={`relative ${compact ? "flex gap-3" : ""}`}>
+      <div className={`relative overflow-hidden rounded-lg ${compact ? "w-40 shrink-0 self-start" : ""}`}>
         <Thumbnail src={thumbnailUrl} />
         {isMembersOnly && (
           <span className="absolute left-2 top-2 flex items-center gap-1 rounded-sm bg-accent px-1.5 py-0.5 text-xs font-semibold text-on-accent">
@@ -36,16 +43,21 @@ export function VideoCard({
           </span>
         )}
       </div>
-      <div className="mt-3 flex gap-3">
-        <span
-          aria-hidden="true"
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-sm font-semibold text-muted"
-        >
-          {channelName.charAt(0).toUpperCase()}
-        </span>
+      <div className={compact ? "min-w-0" : "mt-3 flex gap-3"}>
+        {!compact && (
+          <span
+            aria-hidden="true"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-sm font-semibold text-muted"
+          >
+            {channelName.charAt(0).toUpperCase()}
+          </span>
+        )}
         <div className="min-w-0">
-          <h2 className="line-clamp-2 text-[0.9375rem] font-semibold leading-snug">
-            {title}
+          <h2 className="line-clamp-2 break-words text-[0.9375rem] font-semibold leading-snug">
+            {/* The link's ::after covers the whole card. */}
+            <Link href={`/watch/${id}`} className="after:absolute after:inset-0">
+              {title}
+            </Link>
           </h2>
           <p className="mt-1 truncate text-[0.8125rem] text-muted">
             {channelName}
@@ -54,19 +66,5 @@ export function VideoCard({
         </div>
       </div>
     </article>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true">
-      <path
-        d="M3.75 5V3.75a2.25 2.25 0 0 1 4.5 0V5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <rect x="2" y="5" width="8" height="6" rx="1.2" fill="currentColor" />
-    </svg>
   );
 }

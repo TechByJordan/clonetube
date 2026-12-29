@@ -1,0 +1,18 @@
+/*
+ * The player's own "fluid" and "fill" modes are stronger than its mini-player
+ * styles, so the mini-player would open at full size. Sizing it here keeps both
+ * working, and keeps the player's place on the page while it floats.
+ */
+.player-frame .ik-player-wrapper {
+  height: 100%;
+}
+
+.player-frame .video-js:not(.ik-player-floating) {
+  width: 100%;
+  height: 100%;
+}
+
+.player-frame .video-js.ik-player-floating {
+  width: min(360px, 100vw - 40px);
+  height: calc(min(360px, 100vw - 40px) * 9 / 16);
+}

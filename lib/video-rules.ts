@@ -3,6 +3,12 @@
 export const TITLE_MAX = 200;
 export const DESCRIPTION_MAX = 5000;
 
+/**
+ * The quality levels every video streams in. The server signs a stream only
+ * with exactly these. Adding one costs ImageKit video units for every video.
+ */
+export const STREAM_QUALITIES = [360, 720];
+
 const FRAME_COUNT = 5;
 
 /**

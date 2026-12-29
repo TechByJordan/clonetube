@@ -39,6 +39,7 @@ export default async function HomePage() {
         {videos.map((video) => (
           <li key={video.id}>
             <VideoCard
+              id={video.id}
               title={video.title}
               channelName={video.channel.channel_name}
               published={formatAge(video.created_at)}

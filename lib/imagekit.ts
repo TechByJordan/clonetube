@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, randomUUID } from "node:crypto";
+import { STREAM_QUALITIES } from "@/lib/video-rules";
 
 const UPLOAD_TOKEN_SECONDS = 10 * 60;
 
@@ -131,24 +132,87 @@ function linkSeconds(durationSeconds: number | null): number {
   return Math.min(Math.ceil(durationSeconds) + 30 * 60, 6 * 60 * 60);
 }
 
+type DeliveredVideo = { ik_path: string; duration_seconds: number | null };
+
+const endpoint = () =>
+  `https://ik.imagekit.io/${requireEnv(
+    "NEXT_PUBLIC_IMAGEKIT_ID",
+    process.env.NEXT_PUBLIC_IMAGEKIT_ID,
+  )}/`;
+
+/** The original file's address. Never sign this one. */
+const fileAddress = (video: DeliveredVideo) =>
+  endpoint() + encodeURI(video.ik_path.slice(1));
+
+/**
+ * Signs an address built by this file. Never pass in one that came from a
+ * browser. The address must already have a query string.
+ */
+function sign(address: string, video: DeliveredVideo): string {
+  const expires = Math.floor(Date.now() / 1000) + linkSeconds(video.duration_seconds);
+  const signature = createHmac("sha1", privateKey())
+    .update(address.slice(endpoint().length) + expires)
+    .digest("hex");
+  return `${address}&ik-t=${expires}&ik-s=${signature}`;
+}
+
 const THUMBNAIL_WIDTH = 640;
 
 /**
- * A signed link to one frame of the video. Each new combination of frame and
- * width costs ImageKit video units the first time it is opened, so use this
- * one width everywhere.
+ * One frame of the video. Each new combination of frame and width costs
+ * ImageKit video units the first time it is opened, so use this one width
+ * everywhere.
  */
-export function thumbUrl(
-  video: { ik_path: string; duration_seconds: number | null },
-  offsetSeconds: number,
-): string {
-  const id = requireEnv("NEXT_PUBLIC_IMAGEKIT_ID", process.env.NEXT_PUBLIC_IMAGEKIT_ID);
-  const path = `${encodeURI(video.ik_path.slice(1))}/ik-thumbnail.jpg?tr=so-${offsetSeconds},w-${THUMBNAIL_WIDTH}`;
-  const expires = Math.floor(Date.now() / 1000) + linkSeconds(video.duration_seconds);
-  const signature = createHmac("sha1", privateKey())
-    .update(path + expires)
-    .digest("hex");
-  return `https://ik.imagekit.io/${id}/${path}&ik-t=${expires}&ik-s=${signature}`;
+const thumbAddress = (video: DeliveredVideo, offsetSeconds: number) =>
+  `${fileAddress(video)}/ik-thumbnail.jpg?tr=so-${offsetSeconds},w-${THUMBNAIL_WIDTH}`;
+
+/** A signed link to one frame of the video. */
+export function thumbUrl(video: DeliveredVideo, offsetSeconds: number): string {
+  return sign(thumbAddress(video, offsetSeconds), video);
+}
+
+type PlayableVideo = DeliveredVideo & { thumb_offset_seconds: number };
+
+/**
+ * What the player starts from. Neither address works until /api/sign signs it.
+ * The poster is the thumbnail we already have, so it costs no video units.
+ */
+export function playerSource(video: PlayableVideo) {
+  return {
+    src: fileAddress(video),
+    poster: thumbAddress(video, video.thumb_offset_seconds),
+  };
+}
+
+/** For comparing addresses. Drops the signature, because the player adds to signed ones. */
+function withoutSignature(address: string): string | null {
+  const url = URL.parse(address);
+  if (!url) return null;
+  url.searchParams.delete("ik-t");
+  url.searchParams.delete("ik-s");
+  return `${url.origin}${url.pathname}?${url.searchParams}`;
+}
+
+/**
+ * Signs what the player asked for, or returns null if it isn't one of the three
+ * addresses this video needs. The caller must check permission first.
+ *
+ * The request only picks from the list. What gets signed is always our own
+ * address, built from the database.
+ */
+export function signPlayerAddress(video: PlayableVideo, requested: string): string | null {
+  const stream = `${fileAddress(video)}/ik-master.m3u8`;
+  const quality = `?tr=sr-${STREAM_QUALITIES.join("_")}`;
+  const allowed = [
+    stream + quality,
+    // Hover previews, in the form the player asks for them.
+    `${stream}/ik-seek-thumbnail-track.vtt${quality}`,
+    thumbAddress(video, video.thumb_offset_seconds),
+  ];
+
+  const wanted = withoutSignature(requested);
+  const match = allowed.find((address) => withoutSignature(address) === wanted);
+  return match ? sign(match, video) : null;
 }
 
 /** When the first of these signed links expires, for <RefreshLinks>. */
