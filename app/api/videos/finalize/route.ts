@@ -1,6 +1,7 @@
 import { getUserId } from "@/lib/auth";
 import { findOwnPrivateVideo } from "@/lib/imagekit";
 import { createClient } from "@/lib/supabase/server";
+import { TITLE_MAX } from "@/lib/video-rules";
 
 const UNIQUE_VIOLATION = "23505";
 
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   if (typeof fileId !== "string" || !/^[\w-]{1,64}$/.test(fileId)) {
     return Response.json({ error: "That upload isn't valid." }, { status: 400 });
   }
-  const title = typeof body.title === "string" ? body.title.trim().slice(0, 200) : "";
+  const title = typeof body.title === "string" ? body.title.trim().slice(0, TITLE_MAX) : "";
 
   let file;
   try {
