@@ -18,6 +18,9 @@
   --color-accent: #e5b655;
   --color-accent-strong: #f2c96f;
   --color-on-accent: #1d1503;
+
+  /* Error text only */
+  --color-danger: #ff9c8f;
 }
 
 @theme inline {
