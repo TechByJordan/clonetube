@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { LockedPlayer } from "@/components/locked-player";
 import { Player } from "@/components/player";
 import { RefreshLinks } from "@/components/refresh-links";
@@ -11,14 +13,21 @@ import { getWatchVideo } from "@/lib/watch";
 // Links expire and access can change, so this page is made fresh every time.
 export const dynamic = "force-dynamic";
 
-export default async function WatchPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const found = await getWatchVideo((await params).id);
-  if (!found) notFound();
-  const { video, canPlay } = found;
+type WatchPageProps = { params: Promise<{ id: string }> };
+
+/**
+ * The page and its title share one lookup, so the title can't show a video the
+ * page would hide. Hidden drafts and missing videos both end here as not found.
+ */
+const findVideo = cache(async (id: string) => (await getWatchVideo(id)) ?? notFound());
+
+export async function generateMetadata({ params }: WatchPageProps): Promise<Metadata> {
+  const { video } = await findVideo((await params).id);
+  return { title: `${video.title} | CloneTube` };
+}
+
+export default async function WatchPage({ params }: WatchPageProps) {
+  const { video, canPlay } = await findVideo((await params).id);
 
   const upNext = (await getUpNext(video)).map((next) => ({
     ...next,

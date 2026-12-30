@@ -6,8 +6,7 @@ each video, and gives out short-lived signed links only to people who may watch 
 
 This is a portfolio project. It is not affiliated with YouTube.
 
-<!-- TODO: live link -->
-**Live demo:** _coming soon_
+**Live demo:** <https://clonetube-orcin.vercel.app>
 
 <!-- TODO: screenshot of the home page -->
 <!-- TODO: screenshot of the watch page -->
@@ -111,7 +110,7 @@ The rules, in [`lib/watch.ts`](lib/watch.ts) and [`lib/imagekit.ts`](lib/imageki
 
 ## Tests
 
-`npm test` runs 55 tests. They use made-up keys and a stand-in for the network, so
+`npm test` runs 60 tests. They use made-up keys and a stand-in for the network, so
 nothing reaches Supabase or ImageKit.
 
 - **Signing** ([`tests/sign.test.ts`](tests/sign.test.ts)) runs the real `/api/sign`
@@ -132,6 +131,9 @@ nothing reaches Supabase or ImageKit.
 - **Search** ([`tests/search.test.ts`](tests/search.test.ts)) checks that it asks only
   for published videos, and that symbols in a search can't act as wildcards or add
   filters.
+- **Pages** ([`tests/pages.test.ts`](tests/pages.test.ts)) checks that the watch page's
+  title is the video's title, that a hidden draft is treated like a missing video, and
+  that the sign-up page has no form.
 
 There are no automated tests yet for the database's own rules, sending a real file to
 ImageKit, or how the pages look and behave in a browser.
@@ -152,8 +154,8 @@ You need Node.js 20.9 or newer, a [Supabase](https://supabase.com) project and a
    1. [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql)
    2. [`supabase/migrations/0002_watch_only_accounts.sql`](supabase/migrations/0002_watch_only_accounts.sql)
 
-3. **Allow the sign-up link.** In Supabase, under Authentication > URL Configuration,
-   add `http://localhost:3000/auth/callback` to the redirect URLs.
+3. **Turn off new sign-ups** in Supabase's Authentication settings. The site's sign-up
+   page only says they are off. This setting is what refuses new accounts.
 
 4. **Turn on "Restrict unsigned videos" in ImageKit. Don't skip this.** In ImageKit's
    [video settings](https://imagekit.io/dashboard/settings/videos), restrict **all**
@@ -182,8 +184,9 @@ You need Node.js 20.9 or newer, a [Supabase](https://supabase.com) project and a
    npm run dev
    ```
 
-7. **Create your account** at <http://localhost:3000/sign-up>, then allow it to create,
-   as described below. New accounts can only watch.
+7. **Create your account.** In Supabase, under Authentication > Users, add a user that is
+   already confirmed. The part of its email before the @ becomes the channel name. Then
+   allow it to create, as described below. New accounts can only watch.
 
 Other commands: `npm run lint`, `npm test` and `npm run build`.
 
@@ -224,9 +227,6 @@ This is one login that many people can share. It can only watch.
 
 The lock also applies to you. To change the demo password, delete the user in Supabase,
 add it again and repeat these steps.
-
-To stop other people creating accounts, turn off new sign-ups in Supabase's
-Authentication settings.
 
 ## Known limits
 

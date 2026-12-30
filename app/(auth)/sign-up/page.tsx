@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AuthForm } from "@/components/auth-form";
 import { getUserId } from "@/lib/auth";
 import { safeNextPath } from "@/lib/safe-next-path";
 
 export const metadata: Metadata = {
-  title: "Create an account | CloneTube",
+  title: "New sign-ups are turned off | CloneTube",
 };
 
+/** Only a notice. Supabase's own setting is what refuses new accounts. */
 export default async function SignUpPage({
   searchParams,
 }: {
@@ -19,20 +19,17 @@ export default async function SignUpPage({
 
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight">Create an account</h1>
+      <h1 className="text-2xl font-bold tracking-tight">New sign-ups are turned off</h1>
       <p className="mt-2 text-muted">
-        Watch members-only videos. The site&apos;s owner chooses who can publish.
+        You can&apos;t create an account right now. If you already have one, sign in to
+        watch members-only videos.
       </p>
-      <AuthForm mode="sign-up" next={next} />
-      <p className="mt-6 text-sm text-muted">
-        Already have an account?{" "}
-        <Link
-          href={`/sign-in?next=${encodeURIComponent(next)}`}
-          className="font-medium text-ink underline underline-offset-4"
-        >
-          Sign in
-        </Link>
-      </p>
+      <Link
+        href={`/sign-in?next=${encodeURIComponent(next)}`}
+        className="mt-6 inline-block rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent hover:bg-accent-strong"
+      >
+        Go to sign in
+      </Link>
     </>
   );
 }
