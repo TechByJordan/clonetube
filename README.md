@@ -8,10 +8,22 @@ This is a portfolio project. It is not affiliated with YouTube.
 
 **Live demo:** <https://clonetube-orcin.vercel.app>
 
-<!-- TODO: screenshot of the home page -->
-<!-- TODO: screenshot of the watch page -->
-<!-- TODO: screenshot of a locked members-only video, signed out -->
-<!-- TODO: screenshot of the studio -->
+![CloneTube home page with a search bar and two video cards, one marked Members only](docs/screenshots/home.png)
+
+*The home page lists published videos, newest first.*
+
+![Watch page playing "A quick tour of CloneTube", with player controls below the picture and an Up next list on the right](docs/screenshots/watch.png)
+
+*The watch page plays a video through signed links.*
+
+| Signed out | Signed in with the demo account |
+| --- | --- |
+| ![Members-only video while signed out: a blurred, darkened picture with a lock and a "Sign in to watch" button](docs/screenshots/locked.png) | ![The same members-only video while signed in as demo: a clear picture with a play button](docs/screenshots/member.png) |
+| *Signed out, the video is locked.* | *Signed in, the same video is ready to play.* |
+
+![Creator studio listing two published videos with their status, length and upload date, and an Upload videos button](docs/screenshots/studio.png)
+
+*The studio is where creators upload and manage their videos.*
 
 ## How it was made
 
