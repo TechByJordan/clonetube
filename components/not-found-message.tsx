@@ -9,8 +9,7 @@ export function NotFoundMessage() {
     <div className="mx-auto max-w-md py-24 text-center">
       <h1 className="text-2xl font-bold tracking-tight">Page not found</h1>
       <p className="mt-2 text-muted">
-        There&apos;s nothing to see at this address. Check the link, or find something
-        else to watch.
+        This page is missing. Check the link, or pick another video.
       </p>
       <Link
         href="/"
